@@ -242,7 +242,7 @@ async function startSending() {
             if (d.success) {
                 log(`Sent to ${num}`, 'success');
                 totalSentCount++;
-                document.getElementById('totalSent').innerText = totalSentCount;
+                // document.getElementById('totalSent').innerText = totalSentCount;
             } else {
                 log(`Failed ${num}: ${d.error}`, 'error');
             }
