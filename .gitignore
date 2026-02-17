@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Session Data (Do not commit real sessions)
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Environment variables
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Uploads (Temporary files)
+uploads/
+
+# OS specific
+.DS_Store
+Thumbs.db

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <i class="ph-fill ph-whatsapp-logo"></i>
+            WA Sender
+        </div>
+
+        <div class="nav-item active" onclick="showHome()" id="nav-home">
+            <i class="ph ph-house"></i>
+            Home
+        </div>
+
+        <div class="nav-section-title">Sessions</div>
+        <div class="session-list" id="sessionList">
+            <!-- Sessions injected here -->
+        </div>
+
+        <button class="add-session-btn" onclick="addNewSession()">
+            <i class="ph-bold ph-plus"></i> New Session
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-container active">
+            <div class="header-row">
+                <div class="page-title">Dashboard Overview</div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="ph-fill ph-users"></i></div>
+                    <div class="stat-info">
+                        <h3 id="totalSessions">0</h3>
+                        <p>Active Sessions</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(56, 189, 248, 0.2); color:#38bdf8"><i
+                            class="ph-fill ph-paper-plane-tilt"></i></div>
+                    <div class="stat-info">
+                        <h3 id="totalSent">0</h3>
+                        <p>Messages Sent</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h2 style="font-size:1.1rem; margin-bottom:15px;">Quick Actions</h2>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Select a session from the sidebar to start sending messages.
+                </div>
+            </div>
+        </div>
+
+        <!-- SESSION VIEW -->
+        <div id="view-session" class="view-container">
+            <div class="header-row">
+                <div class="page-title">
+                    <i class="ph ph-device-mobile"></i>
+                    <span id="sessionTitle">Session Details</span>
+                </div>
+                <button class="btn btn-danger" onclick="deleteCurrentSession()">
+                    <i class="ph ph-trash"></i> Delete Session
+                </button>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="card">
+                <h2><i class="ph ph-wifi-high"></i> Connection Status</h2>
+                <div id="connectionStatusContent">
+                    <p style="color:var(--text-secondary)">Checking connectivity...</p>
+                </div>
+            </div>
+
+            <!-- Composer -->
+            <div class="card">
+                <h2><i class="ph ph-pencil-simple-line"></i> Compose Campaign</h2>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('text')" id="tab-text">Text Message</div>
+                    <div class="tab" onclick="switchTab('media')" id="tab-media">Media Attachment</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                    <div>
+                        <label>Target Numbers (One per line)</label>
+                        <textarea id="numbersInput" rows="6" placeholder="919876543210&#10;923001234567"></textarea>
+                    </div>
+                    <div>
+                        <label>Configuration</label>
+                        <div
+                            style="background: #161b22; padding: 15px; border-radius: 6px; border: 1px solid var(--border);">
+                            <label style="margin-top:0">Sending Delay</label>
+                            <select id="delaySelect">
+                                <option value="1000">Fast (1s)</option>
+                                <option value="3000" selected>Recommended (3s)</option>
+                                <option value="5000">Balanced (5s)</option>
+                                <option value="10000">Safe (10s)</option>
+                            </select>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4;">
+                                <i class="ph-fill ph-info"></i> Higher delay reduces ban risk.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <label>Message Content</label>
+                <textarea id="messageInput" rows="3" placeholder="Type your message..."></textarea>
+
+                <div id="mediaSection" style="display: none;">
+                    <label>Attachment</label>
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <div class="file-icon"><i class="ph ph-upload-simple"></i></div>
+                        <div id="fileName" style="font-size: 0.9rem;">Click to browse file</div>
+                        <input type="file" id="fileInput" hidden onchange="handleFileSelect(this)">
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="sendBtn" onclick="startSending()">
+                        <i class="ph-fill ph-paper-plane-right"></i> Start Campaign
+                    </button>
+                </div>
+
+                <!-- Progress -->
+                <div id="progressContainer" style="margin-top: 20px; display: none;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px;">
+                        <span>Sending...</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div style="background: #30363d; height: 6px; border-radius: 3px; overflow: hidden;">
+                        <div id="progressBar"
+                            style="width: 0%; height: 100%; background: var(--accent); transition: width 0.3s;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs -->
+            <div class="card">
+                <h2><i class="ph ph-terminal-window"></i> Activity Log</h2>
+                <div class="log-box" id="logBox">
+                    <div class="log-item"><span class="log-time">--:--:--</span> <span class="log-msg">Ready to
+                            start...</span></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
